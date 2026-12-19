@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+    depends_on: {db: {condition: service_healthy}}
+    command: sh -c "php artisan migrate --force && php artisan storage:link || true; php artisan serve --host=0.0.0.0 --port=8000"
+    volumes: ["app_storage:/var/www/html/storage"]
+  queue:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+    depends_on: {db: {condition: service_healthy}}
+    command: php artisan queue:work database --tries=3 --timeout=90
+    volumes: ["app_storage:/var/www/html/storage"]
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ppwl
+      MYSQL_ROOT_PASSWORD: secret
+    ports: ["3308:3306"]
+    volumes: ["mysql_data:/var/lib/mysql"]
+    healthcheck: {test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psecret"], interval: 5s, timeout: 5s, retries: 20}
+volumes:
+  mysql_data:
+  app_storage:

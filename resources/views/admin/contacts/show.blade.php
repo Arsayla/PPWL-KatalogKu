@@ -1,0 +1,1 @@
+@extends('admin.layout')@section('heading','Detail Pesan')@section('content')<div class="panel"><h2>{{ $contact->subject }}</h2><p>{{ $contact->name }} — {{ $contact->email }}</p><p>{{ $contact->message }}</p><form method="POST" action="{{ route('admin.contacts.destroy',$contact) }}">@csrf @method('DELETE')<button class="btn">Hapus Pesan</button></form></div>@endsection

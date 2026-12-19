@@ -1,0 +1,4 @@
+<?php
+namespace App\Http\Controllers\Admin;
+use App\Http\Controllers\Controller;use App\Models\Tag;use Illuminate\Http\Request;use Illuminate\Support\Str;use Illuminate\Support\Facades\Cache;
+class TagController extends Controller {public function index(){return view('admin.tags.index',['tags'=>Tag::withCount('items')->orderBy('name')->get()]);}public function store(Request $r){$d=$r->validate(['name'=>'required|string|max:80|unique:tags,name']);Tag::create($d+['slug'=>Str::slug($d['name'])]);Cache::flush();return back()->with('success','Tag ditambahkan.');}public function update(Request $r,Tag $tag){$d=$r->validate(['name'=>'required|string|max:80|unique:tags,name,'.$tag->id]);$tag->update($d+['slug'=>Str::slug($d['name'])]);Cache::flush();return back()->with('success','Tag diperbarui.');}public function destroy(Tag $tag){$tag->delete();Cache::flush();return back()->with('success','Tag dihapus.');}}
